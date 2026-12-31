@@ -1,0 +1,37 @@
+[settings]
+lockfile = true
+experimental = true
+
+[tools]
+node = "26"
+go = "1.27"
+pnpm = "12.31.0"
+pitchfork = "2.42.0"
+air = "1.68.0"
+opencode = "2.7.0"
+
+[tasks.install]
+description = "Install API + web deps"
+run = """
+go version
+if [ -f apps/api/go.mod ]; then (cd apps/api && go mod download); fi
+if [ -f apps/web/pnpm-lock.yaml ]; then pnpm install --frozen-lockfile --dir apps/web; fi
+"""
+
+[tasks."api:dev"]
+description = "Run Go API dev server (air live-reload)"
+dir = "apps/api"
+run = "air"
+
+[tasks."web:dev"]
+description = "Run Next.js dev server"
+dir = "apps/web"
+run = "pnpm dev"
+
+[daemons.api]
+task = "api:dev"
+ready_port = 8000
+
+[daemons.web]
+task = "web:dev"
+ready_port = 3000

@@ -1,0 +1,42 @@
+{
+  "name": "next-go-app",
+  "dockerComposeFile": "../docker-compose-dev.yaml",
+  "service": "app",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/app/apps/web/node_modules/.bin:/home/app/go/bin"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "openai.chatgpt",
+        "ms-azuretools.vscode-docker",
+        "bradlc.vscode-tailwindcss",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "zsh": { "path": "/bin/zsh", "args": [] }
+        }
+      }
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "installOhMyZsh": true,
+      "configureZshAsDefaultShell": true,
+      "ohMyZshTheme": "devcontainer",
+      "username": "app",
+      "userUid": "1000",
+      "userGid": "1000",
+      "sudoers": true
+    }
+  },
+  "forwardPorts": [3000, 8000],
+  "postCreateCommand": "sudo chown app:app /app/apps/web/node_modules && mise trust --yes && mise run install && mkdir -p $HOME/.oh-my-zsh/custom/themes && cp .devcontainer/devcontainer.zsh-theme $HOME/.oh-my-zsh/custom/themes/devcontainer.zsh-theme && cp .devcontainer/aliases.zsh $HOME/.oh-my-zsh/custom/aliases.zsh",
+  "remoteUser": "app"
+}

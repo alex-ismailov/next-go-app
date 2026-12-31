@@ -1,0 +1,47 @@
+name: next-go-app
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: next-go-app:dev
+    user: app
+    env_file:
+      - .env
+    volumes:
+      - .:/app:cached
+      - go_mod:/home/app/go/pkg/mod
+      - go_build_cache:/home/app/.cache/go-build
+      - node_modules:/app/apps/web/node_modules
+      - pnpm_store:/home/app/.local/share/pnpm/store
+    environment:
+      GOPATH: /home/app/go
+      GOCACHE: /home/app/.cache/go-build
+    command: sleep infinity
+    stdin_open: true
+    tty: true
+    depends_on:
+      app-db:
+        condition: service_healthy
+
+  app-db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_dev
+    volumes:
+      - app_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --host=127.0.0.1 --username=postgres --dbname=app_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app_db:
+  go_mod:
+  go_build_cache:
+  node_modules:
+  pnpm_store:

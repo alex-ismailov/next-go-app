@@ -1,0 +1,19 @@
+FROM ghcr.io/jdx/mise:2026.12.21-debian
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY mise.toml mise.lock ./
+RUN set -eux; \
+    mise trust --yes; \
+    mise install --locked
+
+RUN mkdir -p /home/app /app/apps/web/node_modules \
+       /home/app/go/pkg/mod /home/app/.cache/go-build \
+       /home/app/.local/share/pnpm/store \
+    && chown -R 1000:1000 /mise /home/app
+
+EXPOSE 3000 8000

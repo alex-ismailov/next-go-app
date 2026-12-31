@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+
+apps/api/bin/
+apps/api/tmp/
+*.out
+coverage.out
+
+node_modules/
+.next/
+
+*.local.toml
+.DS_Store
+/EXAMPLES
